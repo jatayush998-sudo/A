@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For You ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#05030a;color:white;font-family:Georgia,serif;overflow:hidden}
+#intro{position:fixed;inset:0;z-index:5;background:radial-gradient(circle,#42132f,#05030a 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px}
+h1{color:#ff9acb;font-size:clamp(32px,8vw,55px)}
+p{color:#e8c7dc}
+button{border:0;border-radius:30px;padding:16px 30px;background:linear-gradient(90deg,#ff278b,#9b35ff);color:white;font-size:16px;margin-top:20px}
+#scene{display:none;position:fixed;inset:0;background:#03030a}
+canvas{width:100%;height:100%;display:block}
+#language{position:absolute;top:10%;width:100%;text-align:center;letter-spacing:5px;color:#ffb5df;font:bold 16px Arial}
+#caption{position:absolute;bottom:8%;width:100%;text-align:center;color:#ffc9e5;letter-spacing:3px}
+</style>
+</head>
+<body>
+
+<div id="intro">
+<div style="font-size:40px">❤️</div>
+<h1>Something Made With Love</h1>
+<p>Thousands of words. One special person.</p>
+<button onclick="start()">OPEN YOUR SURPRISE</button>
+</div>
+
+<div id="scene">
+<canvas id="canvas"></canvas>
+<div id="language">[ LOVE ]</div>
+<div id="caption">EVERY WORD IS FOR YOU ❤️</div>
+</div>
+
+<script>
+const languages=[
+["ENGLISH","I LOVE YOU"],["HINDI","मैं तुमसे प्यार करता हूँ"],
+["FRENCH","JE T'AIME"],["SPANISH","TE AMO"],
+["JAPANESE","愛してる"],["KOREAN","사랑해"],
+["ARABIC","أحبك"],["GERMAN","ICH LIEBE DICH"],
+["ITALIAN","TI AMO"],["CHINESE","我爱你"],
+["PUNJABI","ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+["BENGALI","আমি তোমাকে ভালোবাসি"],
+["URDU","مجھے تم سے محبت ہے"],
+["PORTUGUESE","EU TE AMO"],["RUSSIAN","Я ТЕБЯ ЛЮБЛЮ"],
+["TURKISH","SENI SEVIYORUM"],["THAI","ฉันรักคุณ"],
+["NEPALI","म तिमीलाई माया गर्छु"],
+["TAMIL","நான் உன்னை காதலிக்கிறேன்"],
+["TELUGU","నేను నిన్ను ప్రేమిస్తున్నాను"],
+["MARATHI","माझं तुझ्यावर प्रेम आहे"],
+["GUJARATI","હું તને પ્રેમ કરું છું"],
+["KANNADA","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+["MALAYALAM","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],
+["DUTCH","IK HOU VAN JOU"],["GREEK","Σ'ΑΓΑΠΩ"],
+["POLISH","KOCHAM CIE"],["SWEDISH","JAG ALSKAR DIG"],
+["NORWEGIAN","JEG ELSKER DEG"],["FINNISH","MINA RAKASTAN SINUA"],
+["HEBREW","אני אוהב אותך"],["PERSIAN","دوستت دارم"],
+["INDONESIAN","AKU CINTA KAMU"],["FILIPINO","MAHAL KITA"],
+["AFRIKAANS","EK IS LIEF VIR JOU"],["ROMANIAN","TE IUBESC"],
+["HUNGARIAN","SZERETLEK"],["CZECH","MILUJI TE"],
+["UKRAINIAN","Я ТЕБЕ КОХАЮ"],["SERBIAN","ВОЛИМ ТЕ"],
+["BULGARIAN","ОБИЧАМ ТЕ"],["LATIN","TE AMO"],
+["IRISH","TA GRA AGAM ORT"],["ICELANDIC","EG ELSKA THIG"],
+["DANISH","JEG ELSKER DIG"],["CROATIAN","VOLIM TE"],
+["ALBANIAN","TE DUA"],["CATALAN","T'ESTIMO"],
+["HAUSA","INA SON KA"],["YORUBA","MO NIFE RE"],
+["SWAHILI","NAKUPENDA"],["MALAY","SAYA CINTAKAN AWAK"],
+["ODIA","ମୁଁ ତୁମକୁ ଭଲ ପାଏ"]
+];
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const photo=new Image();
+let portrait=null,ready=false,startTime=0;
+
+photo.onload=()=>{createPortrait()};
+photo.onerror=()=>{document.getElementById("caption").textContent="Photo not found. Check image filename.";};
+photo.src="IMG_3693.jpeg";
+
+function createPortrait(){
+const temp=document.createElement("canvas");
+temp.width=400;temp.height=600;
+const t=temp.getContext("2d");
+const scale=Math.max(400/photo.width,600/photo.height);
+const sw=400/scale,sh=600/scale;
+t.drawImage(photo,(photo.width-sw)/2,(photo.height-sh)/2,sw,sh,0,0,400,600);
+const pixels=t.getImageData(0,0,400,600).data;
+
+portrait=document.createElement("canvas");
+portrait.width=800;portrait.height=1200;
+const p=portrait.getContext("2d");
+p.fillStyle="#03030a";p.fillRect(0,0,800,1200);
+let n=0;
+
+for(let y=2;y<600;y+=4){
+for(let x=1;x<400;x+=3){
+const i=(y*400+x)*4;
+const b=(pixels[i]+pixels[i+1]+pixels[i+2])/3;
+const word=languages[n++%languages.length][1];
+p.font="bold 6px Arial";
+p.fillStyle=b<75?"#ff83c5":b<145?"#e9b4ed":"#aaa0b8";
+p.fillText(word,x*2,y*2);
+}}
+ready=true;
+}
+
+function start(){
+document.getElementById("intro").style.display="none";
+document.getElementById("scene").style.display="block";
+canvas.width=innerWidth*devicePixelRatio;
+canvas.height=innerHeight*devicePixelRatio;
+startTime=performance.now();
+requestAnimationFrame(render);
+}
+
+function render(now){
+const w=canvas.width,h=canvas.height;
+ctx.fillStyle="#03030a";ctx.fillRect(0,0,w,h);
+
+if(ready){
+const scale=Math.min(w/800,h/1200)*.92;
+const dw=800*scale,dh=1200*scale;
+const ox=(w-dw)/2,oy=(h-dh)/2;
+const elapsed=(now-startTime)/1000;
+const phase=elapsed%10;
+const zoom=phase<5?1+phase*.30:2.5-(phase-5)*.30;
+
+ctx.save();
+ctx.translate(w/2,h/2);
+ctx.scale(zoom,zoom);
+ctx.translate(-w/2,-h/2);
+ctx.drawImage(portrait,ox,oy,dw,dh);
+ctx.restore();
+
+const index=Math.floor(elapsed/2)%languages.length;
+document.getElementById("language").textContent="["+languages[index][0]+"]";
+}else{
+ctx.fillStyle="white";ctx.font="18px Arial";
+ctx.textAlign="center";
+ctx.fillText("Preparing your portrait...",w/2,h/2);
+}
+requestAnimationFrame(render);
+}
+</script>
+</body>
+</html>
